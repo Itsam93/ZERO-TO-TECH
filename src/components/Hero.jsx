@@ -1,155 +1,92 @@
 import { useEffect, useState } from "react";
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useSpring,
-} from "framer-motion";
-
-import { useNavigate } from "react-router-dom";
-import { ArrowUpRight, Sparkles } from "lucide-react";
-
-import { useAuth } from "@/auth/AuthContext";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import PUBLIC_API from "@/services/publicApi";
-import heroImage from "@/assets/hero.webp";
 
-const defaultHero = {
+// Transparent PNGs in public/images/
+const SCENE = "/images/workspace.png";
+const PEOPLE = "/images/students.png";
+
+const defaults = {
   title: "Build Skills That Create Income Online",
   description:
-    "Learn practical digital skills for freelancing, remote work, content creation, and modern online business.",
-  badge: "Digital Skills • Remote Work • Creator Economy",
-  image: heroImage,
+    "Learn practical digital skills for freelancing, remote work, content creation and online business.",
 };
 
-const SplitText = ({ text }) => {
-  if (!text) return null;
-  return (
-    <span className="inline-flex flex-wrap justify-center text-center">
-      {text.split(" ").map((word, i) => (
-        <motion.span
-          key={i}
-          initial={{ opacity: 0, y: 50, filter: "blur(10px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{
-            duration: 0.9,
-            delay: i * 0.05,
-            ease: [0.16, 1, 0.3, 1], 
-          }}
-          className="inline-block mr-[0.3em] pb-2"
-        >
-          {word}
-        </motion.span>
-      ))}
-    </span>
-  );
-};
+const cards = [
+  { to: "/courses", label: "Explore courses", side: "left-3 sm:left-8", x: -200 },
+  { to: "/register", label: "Start learning", side: "right-3 sm:right-8", x: 200 },
+];
 
 const Hero = () => {
-  const navigate = useNavigate();
-  const { user } = useAuth();
-  const [hero, setHero] = useState(defaultHero);
-
-  const { scrollY } = useScroll();
-
-  const bgY = useSpring(useTransform(scrollY, [0, 800], [0, 80]), {
-    stiffness: 80,
-    damping: 25,
-  });
-  const bgScale = useTransform(scrollY, [0, 800], [1, 1.12]);
-
-  const contentY = useSpring(useTransform(scrollY, [0, 500], [0, -60]), {
-    stiffness: 90,
-    damping: 25,
-  });
-  const contentOpacity = useTransform(scrollY, [0, 500], [1, 0]);
+  const [hero, setHero] = useState(defaults);
 
   useEffect(() => {
     let mounted = true;
-
-    const fetchHero = async () => {
-      try {
-        const res = await PUBLIC_API.get("/cms/hero");
-        const data = res?.data?.data || [];
-
-        if (mounted && data.length > 0) {
-          setHero({ ...defaultHero, ...data[0] });
-        }
-      } catch (err) {
-        console.error("Hero content failed to load from CMS:", err);
-      }
-    };
-
-    fetchHero();
+    PUBLIC_API.get("/cms/hero")
+      .then((res) => {
+        const data = res?.data?.data?.[0];
+        if (mounted && data) setHero({ ...defaults, ...data });
+      })
+      .catch((err) => console.error("Hero content failed to load:", err));
     return () => {
       mounted = false;
     };
   }, []);
 
+  const words = hero.title.split(" ");
+  const accent = words.splice(-2).join(" ");
+
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#05070a] px-4 sm:px-6 lg:px-8 py-32">
-      
-      <motion.div
-        style={{ y: bgY, scale: bgScale }}
-        className="absolute inset-0 z-0 select-none pointer-events-none"
-      >
-        <img
-          src={hero.image}
-          alt="Premium background workplace"
-          className="h-full w-full object-cover object-center"
-          loading="eager"
-          decoding="async"
-        />
-        <div className="absolute inset-0 bg-[#05070a]/65 backdrop-blur-[2px]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#05070a]/90 via-[#05070a]/40 to-[#05070a]" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#05070a]/50 via-transparent to-[#05070a]/50" />
-      </motion.div>
-
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -z-0 h-[500px] w-full max-w-[700px] rounded-full bg-blue-500/10 blur-[130px] pointer-events-none" />
+    <section className="relative h-[100svh] min-h-[660px] overflow-hidden bg-white">
+      <style>{`@import url("https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap");`}</style>
 
       <motion.div
-        style={{ y: contentY, opacity: contentOpacity }}
-        className="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center text-center"
+        initial={{ opacity: 0, y: 60 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 1, delay: 0.5 }}
+        className="relative z-20 mx-auto max-w-4xl px-6 pt-28 text-center"
       >
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.03] border border-white/10 text-xs sm:text-sm font-medium backdrop-blur-md shadow-2xl mb-8"
-        >
-          <Sparkles size={14} className="text-blue-400 animate-pulse" />
-          <span className="tracking-wide text-slate-200">{hero.badge}</span>
-        </motion.div>
-
-        <h1 className="text-[2.5rem] sm:text-[4rem] md:text-[5.5rem] lg:text-[6.5rem] font-black tracking-tight text-white leading-[1.05] max-w-4xl">
-          <SplitText text={hero.title} />
+        <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
+          {words.join(" ")}
+          <span className="block font-['Great_Vibes',cursive] text-[1.25em] font-normal text-blue-600">
+            {accent}
+          </span>
         </h1>
-
-        <p className="mt-8 text-base sm:text-lg md:text-xl text-slate-300 max-w-3xl font-normal leading-relaxed text-center drop-shadow-sm">
-          {hero.description}
-        </p>
-
-        <div className="mt-12 flex flex-col sm:flex-row gap-4 w-full sm:w-auto justify-center items-center">
-          <motion.button
-            whileHover={{ scale: 1.04, y: -2 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => navigate("/register")}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-blue-600 text-white font-semibold shadow-xl shadow-blue-600/20 hover:bg-blue-500 transition-colors duration-200"
-          >
-            Start Learning
-            <ArrowUpRight size={18} />
-          </motion.button>
-
-          <motion.button
-            whileHover={{ scale: 1.02, bg: "rgba(255, 255, 255, 0.06)" }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => navigate("/courses")}
-            className="w-full sm:w-auto px-8 py-4 rounded-xl bg-white/[0.02] border border-white/10 text-white font-semibold backdrop-blur-xl hover:border-white/25 transition-all duration-200"
-          >
-            Explore Courses
-          </motion.button>
-        </div>
-
+        <p className="mx-auto mt-3 max-w-xl leading-7 text-slate-600">{hero.description}</p>
       </motion.div>
+
+      <img
+        src={SCENE}
+        alt=""
+        className="absolute bottom-[18%] left-1/2 h-[36%] max-w-[94%] -translate-x-1/2 object-contain object-bottom"
+      />
+      <div className="absolute -left-1/4 -right-1/4 bottom-0 h-[20%] rounded-t-[100%] bg-blue-950" />
+
+      <div className="pointer-events-none absolute inset-x-0 bottom-[10%] z-30 flex h-[26%] justify-center">
+        <motion.img
+          src={PEOPLE}
+          alt=""
+          initial={{ opacity: 0, scale: 3.5, y: "45%" }}
+          animate={{ opacity: 1, scale: 1, y: "0%" }}
+          transition={{ duration: 3, delay: 1.4, ease: [0.2, 0.7, 0.2, 1] }}
+          className="h-full max-w-full origin-bottom object-contain"
+        />
+      </div>
+
+      {cards.map((card) => (
+        <motion.div
+          key={card.to}
+          initial={{ opacity: 0, x: card.x }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.8, delay: 0.2 }}
+          className={`absolute bottom-6 z-40 ${card.side}`}
+        >
+          <Link to={card.to} className="block rounded-xl bg-white px-5 py-4 text-sm font-semibold shadow-xl hover:text-blue-600">
+            {card.label} →
+          </Link>
+        </motion.div>
+      ))}
     </section>
   );
 };
